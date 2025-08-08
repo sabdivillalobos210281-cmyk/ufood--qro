@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ufood QRO</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #ffffff;
+    color: #003366;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+  }
+  h1 {
+    background-color: #003366;
+    color: white;
+    padding: 15px;
+    margin: 0;
+  }
+  #productos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    padding: 20px;
+  }
+  .producto {
+    border: 2px solid #003366;
+    border-radius: 10px;
+    padding: 10px;
+    width: 220px;
+    background-color: white;
+    text-align: center;
+    box-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+  }
+  .producto img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  button {
+    padding: 10px;
+    margin: 5px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 14px;
+  }
+  .comprar {
+    background-color: #003366;
+    color: white;
+  }
+  .mas-info {
+    background-color: #78be20;
+    color: white;
+  }
+  .continuar {
+    background-color: #78be20;
+    color: white;
+  }
+  .cancelar {
+    background-color: gray;
+    color: white;
+  }
+  #mensaje {
+    margin: 15px 0;
+    font-weight: bold;
+  }
+  /* Botón flotante derecha */
+  #agregarProductoBtn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #003366;
+    color: white;
+    font-size: 16px;
+    border-radius: 50px;
+    padding: 10px 20px;
+    z-index: 1001;
+  }
+  /* Ventana flotante izquierda */
+  #formulario {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background-color: #f0f8ff;
+    border: 2px solid #003366;
+    border-radius: 10px;
+    padding: 15px;
+    width: 300px;
+    box-shadow: 2px 2px 15px rgba(0,0,0,0.2);
+    z-index: 1000;
+    text-align: left;
+  }
+  #formulario input, #formulario textarea {
+    padding: 8px;
+    margin: 5px 0;
+    width: 100%;
+    border: 1px solid #003366;
+    border-radius: 5px;
+    box-sizing: border-box;
+  }
+  #formulario button {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  /* Modal fondo */
+  #modalFondo, #alertaFondo {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0,0,0,0.5);
+    z-index: 1500;
+  }
+
+  /* Ventana modal compra */
+  #modalConfirmacion {
+    display: none;
+    position: fixed;
+    background-color: white;
+    border: 2px solid #003366;
+    border-radius: 10px;
+    width: 320px;
+    padding: 20px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1600;
+    box-shadow: 2px 2px 20px rgba(0,0,0,0.3);
+    text-align: center;
+  }
+  #modalConfirmacion p {
+    margin: 15px 0;
+    font-weight: bold;
+    color: #003366;
+  }
+  #modalConfirmacion button {
+    width: 45%;
+    margin: 10px 5px 0 5px;
+  }
+
+  /* Modal alerta palabras prohibidas */
+  #alertaModal {
+    display: none;
+    position: fixed;
+    background-color: white;
+    border: 2px solid #003366;
+    border-radius: 10px;
+    width: 350px;
+    padding: 20px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1601;
+    box-shadow: 2px 2px 20px rgba(0,0,0,0.3);
+    text-align: center;
+    color: #003366;
+    font-weight: bold;
+  }
+  #alertaModal .icono {
+    font-size: 40px;
+    color: #ff6600;
+    margin-bottom: 10px;
+  }
+  #alertaModal button {
+    background-color: #003366;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    cursor: pointer;
+  }
+
+  /* Modal ticket compra */
+  #modalTicket {
+    display: none;
+    position: fixed;
+    background-color: white;
+    border: 2px solid #003366;
+    border-radius: 10px;
+    width: 350px;
+    padding: 20px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1700;
+    box-shadow: 2px 2px 20px rgba(0,0,0,0.3);
+    text-align: center;
+    color: #003366;
+    font-weight: bold;
+  }
+  #modalTicket img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 15px;
+  }
+  #modalTicket button {
+    background-color: #003366;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 25px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  /* Modal para mostrar más información */
+  #modalMasInfo {
+    display: none;
+    position: fixed;
+    background-color: white;
+    border: 2px solid #003366;
+    border-radius: 10px;
+    width: 350px;
+    padding: 20px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1800;
+    box-shadow: 2px 2px 20px rgba(0,0,0,0.3);
+    text-align: center;
+    color: #003366;
+    font-weight: bold;
+  }
+  #modalMasInfo button {
+    background-color: #003366;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 25px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  /* Modal términos y condiciones */
+  #modalTerminosFondo {
+    display: block; /* Mostrar al inicio */
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0,0,0,0.6);
+    z-index: 2000;
+  }
+  #modalTerminos {
+    display: block; /* Mostrar al inicio */
+    position: fixed;
+    background-color: white;
+    border: 2px solid #003366;
+    border-radius: 10px;
+    width: 400px;
+    max-width: 90%;
+    padding: 20px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2100;
+    box-shadow: 2px 2px 20px rgba(0,0,0,0.4);
+    text-align: center;
+    color: #003366;
+  }
+  #modalTerminos h2 {
+    margin-bottom: 15px;
+  }
+  #modalTerminos p {
+    margin-bottom: 15px;
+    font-weight: normal;
+  }
+  #btnAceptarTerminos {
+    background-color: #003366;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 25px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>Ufood QRO</h1>
+
+<div id="mensaje"></div>
+
+<div id="productos"></div>
+
+<!-- Botón para abrir/cerrar formulario -->
+<button id="agregarProductoBtn">➕ Agregar Producto</button>
+
+<!-- Formulario oculto como ventana flotante -->
+<div id="formulario">
+  <h2>Agregar Producto</h2>
+  <input type="text" id="nombre" placeholder="Nombre del producto"><br>
+  <input type="number" id="precio" placeholder="Precio"><br>
+  <input type="text" id="imagen" placeholder="URL de la imagen"><br>
+  <input type="text" id="vendedor" placeholder="Nombre del vendedor"><br>
+  <input type="text" id="telefono" placeholder="Teléfono del vendedor"><br>
+  <input type="number" id="cantidad" placeholder="Cantidad disponible"><br>
+  <textarea id="masInfo" placeholder="Más información"></textarea><br>
+  <button onclick="agregarProducto()" class="continuar">Agregar</button>
+</div>
+
+<!-- Modal para confirmar compra -->
+<div id="modalFondo"></div>
+<div id="modalConfirmacion">
+  <p id="textoConfirmacion"></p>
+  <button class="continuar" id="btnConfirmar">Continuar</button>
+  <button class="cancelar" id="btnCancelar">Cancelar</button>
+</div>
+
+<!-- Modal alerta palabras prohibidas -->
+<div id="alertaFondo"></div>
+<div id="alertaModal">
+  <div class="icono">⚠️</div>
+  <div id="textoAlerta"></div>
+  <button onclick="cerrarAlerta()">Cerrar</button>
+</div>
+
+<!-- Modal ticket compra -->
+<div id="modalTicket">
+  <img id="imgTicket" src="" alt="Imagen producto">
+  <div id="textoTicket"></div>
+  <button onclick="cerrarTicket()">Cerrar</button>
+</div>
+
+<!-- Modal más información -->
+<div id="modalMasInfo">
+  <div id="contenidoMasInfo"></div>
+  <button onclick="cerrarMasInfo()">Cerrar</button>
+</div>
+
+<!-- Modal términos y condiciones -->
+<div id="modalTerminosFondo"></div>
+<div id="modalTerminos">
+  <h2>Términos y Condiciones</h2>
+  <p>Ufood no se hace responsable por objetos no aptos para las autoridades gubernamentales.</p>
+  <p>Asimismo, no se hace responsable por objetos inapropiados, estafas o algún otro inconveniente.</p>
+  <p>Las imágenes usadas en la página son solo de referencia, obtenidas de terceros y colocadas por medio de URL. Asimismo, se pueden obtener las ligas de las imágenes de la misma.</p>
+  <p>Esta app fue hecha con ayuda de IA, por lo cual se otorgarán los créditos correspondientes a CHAT GPT.</p>
+  <button id="btnAceptarTerminos">Aceptar</button>
+</div>
+
+<script>
+  // Lista de 200 palabras prohibidas
+  const palabrasProhibidas = [
+    "puta","mierda","cabron","pendejo","chingar","coño","joder","culo","verga",
+    "maricon","gilipollas","hostia","zorra","cabrón","hijo de puta","carajo","maldito",
+    "polla","chingada","caga","chinga","cagada","puta madre","pendeja","chupamela",
+    "pinche","gonorrea","mamón","huevón","joto","follar","jodido","tarado","imbécil",
+    "estúpido","idiota","culero","chupapija","mariconazo","pito","culito","huevada",
+    "chinga tu madre","malparido","maldita sea","perra","perro","zorra","bobo","boba",
+    "idiota","gandalla","facha","cerdo","cerda","mamaguevo","puta","cagón","chucha",
+    "bastardo","gilipollas","huevón","huevita","maricón","pendejazo","imbécil","chucha",
+    "zopenco","baboso","cabrón","perra","puerca","cabrón","cabrona","chingaquedito",
+    "culero","cagada","pito","pinche","madrazo","chinga","pinche","chinga tu puta madre",
+    "pendejo","mamón","chupapija","culero","follar","puta madre","gilipollas","mariconazo",
+    "coger","joder","mierda","cagada","chupamela","chingada","coño","puta","culo","verga",
+    "maricon","gilipollas","hostia","zorra","cabron","carajo","maldito","polla","chinga",
+    "caga","puta madre","pendeja","chupamela","pinche","gonorrea","mamón","huevón","joto",
+    "follar","mierdero","cojones","pendejada","huevada","chinga tu madre","culero",
+    "cabrona","tarado","imbécil","estúpido","idiota","culero","chupapija","mariconazo",
+    "pito","culito","huevada","malparido","perra","bobo","boba","gandalla","facha",
+    "cerdo","cerda","mamaguevo","cagón","chucha","bastardo","baboso","chingaquedito",
+    "madrazo","coger","joder","mierda","cagada","chupamela","chingada","coño","puta",
+    "culo","verga","maricon","gilipollas","hostia","zorra","cabron","carajo","maldito",
+    "polla","chinga","caga","puta madre","pendeja","chupamela","pinche","gonorrea","mamón",
+    "huevón","joto","follar"
+  ];
+
+  let productos = [];
+  let productoSeleccionadoIndex = null;
+
+  document.getElementById('agregarProductoBtn').addEventListener('click', () => {
+    const formulario = document.getElementById('formulario');
+    formulario.style.display = formulario.style.display === 'block' ? 'none' : 'block';
+  });
+
+  function mostrarProductos() {
+    const contenedor = document.getElementById('productos');
+    contenedor.innerHTML = '';
+    productos.forEach((producto, index) => {
+      const div = document.createElement('div');
+      div.className = 'producto';
+      div.innerHTML = `
+        <img src="${producto.imagen}" alt="${producto.nombre}">
+        <h3>${producto.nombre}</h3>
+        <p>Precio: $${producto.precio}</p>
+        <p>Vendedor: ${producto.vendedor}</p>
+        <p>Cantidad: ${producto.cantidad}</p>
+        <button class="comprar" onclick="abrirModal(${index})">Comprar</button>
+        <button class="mas-info" onclick="mostrarMasInfo(${index})">Más información</button>
+      `;
+      contenedor.appendChild(div);
+    });
+  }
+
+  function contienePalabraProhibida(texto) {
+    if (!texto) return false;
+    const textoMinuscula = texto.toLowerCase();
+    return palabrasProhibidas.some(palabra => textoMinuscula.includes(palabra));
+  }
+
+  function agregarProducto() {
+    const nombre = document.getElementById('nombre').value.trim();
+    const precio = document.getElementById('precio').value.trim();
+    const imagen = document.getElementById('imagen').value.trim();
+    const vendedor = document.getElementById('vendedor').value.trim();
+    const telefono = document.getElementById('telefono').value.trim();
+    const cantidad = parseInt(document.getElementById('cantidad').value);
+    const masInfo = document.getElementById('masInfo').value.trim();
+
+    if (contienePalabraProhibida(nombre) || contienePalabraProhibida(vendedor) || contienePalabraProhibida(telefono) || contienePalabraProhibida(imagen) || contienePalabraProhibida(masInfo)) {
+      mostrarAlerta("Se detectó una palabra prohibida en los campos. Por favor, evita usar lenguaje inapropiado.");
+      return;
+    }
+
+    if (!nombre || !precio || !imagen || !vendedor || !telefono || isNaN(cantidad) || cantidad <= 0) {
+      mostrarAlerta("Por favor, complete todos los campos correctamente.");
+      return;
+    }
+
+    productos.push({ nombre, precio, imagen, vendedor, telefono, cantidad, masInfo });
+    mostrarProductos();
+
+    document.getElementById('nombre').value = '';
+    document.getElementById('precio').value = '';
+    document.getElementById('imagen').value = '';
+    document.getElementById('vendedor').value = '';
+    document.getElementById('telefono').value = '';
+    document.getElementById('cantidad').value = '';
+    document.getElementById('masInfo').value = '';
+    document.getElementById('formulario').style.display = 'none';
+  }
+
+  function mostrarAlerta(mensaje) {
+    document.getElementById('textoAlerta').innerText = mensaje;
+    document.getElementById('alertaFondo').style.display = 'block';
+    document.getElementById('alertaModal').style.display = 'block';
+  }
+
+  function cerrarAlerta() {
+    document.getElementById('alertaFondo').style.display = 'none';
+    document.getElementById('alertaModal').style.display = 'none';
+  }
+
+  function abrirModal(index) {
+    productoSeleccionadoIndex = index;
+    const producto = productos[index];
+    document.getElementById('textoConfirmacion').innerText = 
+      `Por favor contacte con ${producto.telefono}, una vez aceptado su pedido haga click en continuar.`;
+    document.getElementById('modalFondo').style.display = 'block';
+    document.getElementById('modalConfirmacion').style.display = 'block';
+  }
+
+  document.getElementById('btnConfirmar').addEventListener('click', () => {
+    if (productoSeleccionadoIndex !== null) {
+      const producto = productos[productoSeleccionadoIndex];
+      document.getElementById('imgTicket').src = producto.imagen;
+      document.getElementById('textoTicket').innerHTML = `
+        <p>Gracias por comprar <strong>${producto.nombre}</strong>.</p>
+        <p>Precio: $${producto.precio}</p>
+        <p>Vendedor: ${producto.vendedor}</p>
+        <p>Teléfono: ${producto.telefono}</p>
+        <p>Cantidad disponible: ${producto.cantidad}</p>
+      `;
+      cerrarModal();
+      document.getElementById('modalTicket').style.display = 'block';
+    }
+  });
+
+  document.getElementById('btnCancelar').addEventListener('click', () => {
+    cerrarModal();
+  });
+
+  function cerrarModal() {
+    document.getElementById('modalFondo').style.display = 'none';
+    document.getElementById('modalConfirmacion').style.display = 'none';
+  }
+
+  function cerrarTicket() {
+    document.getElementById('modalTicket').style.display = 'none';
+  }
+
+  function mostrarMasInfo(index) {
+    const producto = productos[index];
+    document.getElementById('contenidoMasInfo').innerText = producto.masInfo || "No hay más información.";
+    document.getElementById('modalMasInfo').style.display = 'block';
+  }
+
+  function cerrarMasInfo() {
+    document.getElementById('modalMasInfo').style.display = 'none';
+  }
+
+  document.getElementById('btnAceptarTerminos').addEventListener('click', () => {
+    document.getElementById('modalTerminosFondo').style.display = 'none';
+    document.getElementById('modalTerminos').style.display = 'none';
+  });
+
+  // Iniciar con productos de ejemplo (opcional)
+  productos = [
+    {
+      nombre: "Tacos al pastor",
+      precio: 30,
+      imagen: "https://cdn.pixabay.com/photo/2017/08/06/22/15/tacos-2599551_1280.jpg",
+      vendedor: "Juan Pérez",
+      telefono: "4421234567",
+      cantidad: 20,
+      masInfo: "Deliciosos tacos al pastor con salsa especial."
+    },
+    {
+      nombre: "Quesadilla",
+      precio: 25,
+      imagen: "https://cdn.pixabay.com/photo/2017/03/16/16/01/quesadilla-2145697_1280.jpg",
+      vendedor: "María López",
+      telefono: "4427654321",
+      cantidad: 15,
+      masInfo: "Quesadilla tradicional con queso oaxaca."
+    }
+  ];
+
+  mostrarProductos();
+</script>
+</body>
+</html>
